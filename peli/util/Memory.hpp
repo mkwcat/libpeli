@@ -1,7 +1,7 @@
 // peli/util/Memory.hpp
 //   Written by mkwcat
 //
-// Copyright (c) 2025 mkwcat
+// Copyright (c) 2025-2026 mkwcat
 // SPDX-License-Identifier: MIT
 
 #pragma once
@@ -17,7 +17,6 @@ template <host::Endian TEndian = host::Endian::Native, class T> T SwapTo(T v) {
   if constexpr (TEndian == host::Endian::Native || sizeof(T) <= 1) {
     return v;
   } else {
-
 #if defined(__GNUC__)
     if constexpr (IntegralType<T>) {
       if constexpr (sizeof(T) == 2) {
@@ -50,24 +49,26 @@ template <host::Endian TEndian = host::Endian::Native, class T> T SwapTo(T v) {
 
 template <class T, host::Endian TEndian = host::Endian::Native>
 typename Transform<T>::T ImmRead(size_t address, size_t offset = 0) noexcept {
-  return SwapTo<TEndian>(*reinterpret_cast<const T *>(address + offset));
+  return SwapTo<TEndian>(
+      *reinterpret_cast<volatile const T *>(address + offset));
 }
 
 template <class T, host::Endian TEndian = host::Endian::Native>
 typename Transform<T>::T ImmRead(const auto *ptr, size_t offset = 0) {
   return ImmRead<T, TEndian>(
-      reinterpret_cast<size_t>(static_cast<const void *>(ptr)), offset);
+      reinterpret_cast<size_t>(static_cast<volatile const void *>(ptr)),
+      offset);
 }
 
 template <class T, host::Endian TEndian = host::Endian::Native>
 void ImmWrite(size_t address, const typename Transform<T>::T &value) noexcept {
-  *reinterpret_cast<T *>(address) = SwapTo<TEndian>(value);
+  *reinterpret_cast<volatile T *>(address) = SwapTo<TEndian>(value);
 }
 
 template <class T, host::Endian TEndian = host::Endian::Native>
 void ImmWrite(size_t address, size_t offset,
               const typename Transform<T>::T &value) noexcept {
-  *reinterpret_cast<T *>(address + offset) = SwapTo<TEndian>(value);
+  *reinterpret_cast<volatile T *>(address + offset) = SwapTo<TEndian>(value);
 }
 
 template <class T, host::Endian TEndian = host::Endian::Native>

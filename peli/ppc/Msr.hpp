@@ -7,8 +7,9 @@
 #pragma once
 
 #include "../cmn/Types.hpp"
-#include "SprInterface.hpp"
 #include "../rt/SystemCall.hpp"
+#include "../util/Bit.hpp"
+#include "SprInterface.hpp"
 
 namespace peli::ppc {
 
@@ -35,6 +36,58 @@ struct MsrBits {
   /* 29 */ u32 PM : 1 = 0;
   /* 30 */ u32 RI : 1 = 0;
   /* 31 */ u32 LE : 1 = 0;
+
+  constexpr operator u32() const {
+    using util::BitInsert;
+    u32 packed = {};
+    packed |= BitInsert(RESV0, 0, 13);
+    packed |= BitInsert(POW, 13, 1);
+    packed |= BitInsert(RESV14, 14, 1);
+    packed |= BitInsert(ILE, 15, 1);
+    packed |= BitInsert(EE, 16, 1);
+    packed |= BitInsert(PR, 17, 1);
+    packed |= BitInsert(FP, 18, 1);
+    packed |= BitInsert(ME, 19, 1);
+    packed |= BitInsert(FE0, 20, 1);
+    packed |= BitInsert(SE, 21, 1);
+    packed |= BitInsert(BE, 22, 1);
+    packed |= BitInsert(FE1, 23, 1);
+    packed |= BitInsert(RESV24, 24, 1);
+    packed |= BitInsert(IP, 25, 1);
+    packed |= BitInsert(IR, 26, 1);
+    packed |= BitInsert(DR, 27, 1);
+    packed |= BitInsert(RESV28, 28, 1);
+    packed |= BitInsert(PM, 29, 1);
+    packed |= BitInsert(RI, 30, 1);
+    packed |= BitInsert(LE, 31, 1);
+    return packed;
+  }
+
+  static constexpr MsrBits Decode(u32 packed) {
+    using util::BitExtract;
+    return {
+        .RESV0 = BitExtract(packed, 0, 13),
+        .POW = BitExtract(packed, 13, 1),
+        .RESV14 = BitExtract(packed, 14, 1),
+        .ILE = BitExtract(packed, 15, 1),
+        .EE = BitExtract(packed, 16, 1),
+        .PR = BitExtract(packed, 17, 1),
+        .FP = BitExtract(packed, 18, 1),
+        .ME = BitExtract(packed, 19, 1),
+        .FE0 = BitExtract(packed, 20, 1),
+        .SE = BitExtract(packed, 21, 1),
+        .BE = BitExtract(packed, 22, 1),
+        .FE1 = BitExtract(packed, 23, 1),
+        .RESV24 = BitExtract(packed, 24, 1),
+        .IP = BitExtract(packed, 25, 1),
+        .IR = BitExtract(packed, 26, 1),
+        .DR = BitExtract(packed, 27, 1),
+        .RESV28 = BitExtract(packed, 28, 1),
+        .PM = BitExtract(packed, 29, 1),
+        .RI = BitExtract(packed, 30, 1),
+        .LE = BitExtract(packed, 31, 1),
+    };
+  }
 };
 
 struct Msr : public SprInterface<MsrBits> {

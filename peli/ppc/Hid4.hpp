@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include "../util/Bit.hpp"
 #include "SprInterface.hpp"
 
 namespace peli::ppc {
@@ -24,6 +25,40 @@ struct Hid4Bits {
   /* 10 */ u32 L2MUM : 1 = 0;
   /* 11 */ u32 L2CFI : 1 = 0;
   /* 12-31 */ u32 RESV0 : 20 = 0;
+
+  constexpr operator u32() const {
+    using util::BitInsert;
+    u32 packed = {};
+    packed |= BitInsert(H4A, 0, 1);
+    packed |= BitInsert(L2FM, 1, 2);
+    packed |= BitInsert(BPD, 3, 2);
+    packed |= BitInsert(RESV26, 5, 1);
+    packed |= BitInsert(SBE, 6, 1);
+    packed |= BitInsert(ST0, 7, 1);
+    packed |= BitInsert(LPE, 8, 1);
+    packed |= BitInsert(DBP, 9, 1);
+    packed |= BitInsert(L2MUM, 10, 1);
+    packed |= BitInsert(L2CFI, 11, 1);
+    packed |= BitInsert(RESV0, 12, 20);
+    return packed;
+  }
+
+  static constexpr Hid4Bits Decode(u32 packed) {
+    using util::BitExtract;
+    return {
+        .H4A = BitExtract(packed, 0, 1),
+        .L2FM = BitExtract(packed, 1, 2),
+        .BPD = BitExtract(packed, 3, 2),
+        .RESV26 = BitExtract(packed, 5, 1),
+        .SBE = BitExtract(packed, 6, 1),
+        .ST0 = BitExtract(packed, 7, 1),
+        .LPE = BitExtract(packed, 8, 1),
+        .DBP = BitExtract(packed, 9, 1),
+        .L2MUM = BitExtract(packed, 10, 1),
+        .L2CFI = BitExtract(packed, 11, 1),
+        .RESV0 = BitExtract(packed, 12, 20),
+    };
+  }
 };
 
 using Hid4 = SprInterface<Hid4Bits>;

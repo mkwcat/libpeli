@@ -11,6 +11,8 @@
 
 namespace peli::util {
 
+template <class T> constexpr int BitSizeOf = sizeof(T) * 8;
+
 template <bool BigEndian = true>
 constexpr u32 BitMask(int left, int right) noexcept {
   u32 mask = 0xFFFFFFFFu >> (BigEndian ? left : 31 - left);
@@ -39,6 +41,26 @@ template <bool BigEndian = true>
 constexpr u32 BitMask(EnumType auto left, EnumType auto right) noexcept {
   return BitMask<BigEndian>(static_cast<int>(left), static_cast<int>(right));
 }
+
+template <bool BigEndian = true, IntegralType T>
+constexpr T BitExtract(T value, int start, int size) {
+  value <<= BigEndian ? start : BitSizeOf<T> - start - size;
+  value >>= BitSizeOf<T> - size;
+  return value;
+}
+
+static_assert(BitExtract<true>(0x00008000u, 15, 2) == 1);
+static_assert(BitExtract<false>(0x00000420u, 3, 8) == 0x84);
+static_assert(BitExtract<true>(0x00008000, 16, 1) == -1);
+
+template <bool BigEndian = true, IntegralType T>
+constexpr T BitInsert(T value, int start, int size) {
+  value <<= BigEndian ? BitSizeOf<T> - start - size : start;
+  return value;
+}
+
+static_assert(BitInsert<true>(3, 16, 2) == 0xC000);
+static_assert(BitInsert<false>(3, 14, 2) == 0xC000);
 
 constexpr int CountLeadingZero(IntegralType auto value) {
 #if defined(__GNUC__)

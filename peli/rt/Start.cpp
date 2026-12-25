@@ -16,7 +16,6 @@
 #include "../ppc/L2Cache.hpp"
 #include "../ppc/Msr.hpp"
 #include "../ppc/PairedSingle.hpp"
-#include "../util/Bit.hpp"
 #include "Arguments.hpp"
 #include "Exceptions.hpp"
 #include "Thread.hpp"
@@ -69,7 +68,7 @@ constinit Arguments s_args;
 
 alignas(32) u8 s_crt0_stack[PELI_CRT0_STACK_SIZE];
 
-constexpr u32 s_hid0_default = util::BitCast<u32>(ppc::Hid0Bits{
+constexpr u32 s_hid0_default = ppc::Hid0Bits{
     .DPM = true,  // Dynamic Power Management
     .NHR = true,  // Not Hard Reset
     .ICE = false, // Instruction Cache Disable
@@ -81,22 +80,22 @@ constexpr u32 s_hid0_default = util::BitCast<u32>(ppc::Hid0Bits{
     .BTIC = true, // Branch Target Instruction Cache
     .ABE = false, // Address Broadcast Disabled
     .BHT = true,  // Branch History Table
-});
+};
 
-constexpr u32 s_hid0_cache = util::BitCast<u32>(ppc::Hid0Bits{
+constexpr u32 s_hid0_cache = ppc::Hid0Bits{
     .ICE = true, // Instruction Cache Enable
     .DCE = true, // Data Cache Enable
-});
+};
 
-constexpr u32 s_hid4_default = util::BitCast<u32>(ppc::Hid4Bits{
+constexpr u32 s_hid4_default = ppc::Hid4Bits{
     .H4A = true, // HID4 Access
     .SBE = true, // Secondary BAT Enable
-});
+};
 
-constexpr u32 s_msr_default = util::BitCast<u32>(ppc::MsrBits{
+constexpr u32 s_msr_default = ppc::MsrBits{
     .IR = 1, // Enable Instruction Address Translation
     .DR = 1, // Enable Data Address Translation
-});
+};
 
 // Use constants for MEM1 and MEM2 sizes
 constexpr u32 s_mem1_size = 0x01800000u;
@@ -109,7 +108,7 @@ PELI_ASM_METHOD( // clang-format off
   void peliStart() noexcept,
 
   (PELI_ASM_IMPORT(i, s_crt0_stack),
-   PELI_ASM_IMPORT(i, peliMain), 
+   PELI_ASM_IMPORT(i, peliMain),
    PELI_ASM_IMPORT(i, clearMemory),
 
    PELI_ASM_IMPORT(i, s_hid0_default),
